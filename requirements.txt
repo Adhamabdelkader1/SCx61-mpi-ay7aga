@@ -1,0 +1,16 @@
+# Pinned Python stack for the SCx61 federated-MNIST capstone.
+#
+# These are the exact versions Debian bookworm ships, and they are what the
+# Dockerfile installs with apt (python3-numpy, python3-mpi4py,
+# python3-matplotlib). They are pinned here so a reviewer can see the whole
+# stack in one place and reproduce it outside Docker:
+#
+#     python3 -m venv .venv && . .venv/bin/activate
+#     pip install -r requirements.txt
+#
+# mpi4py is deliberately NOT installed from source: it has to be built against
+# the same Open MPI that provides mpirun. In the container both come from apt,
+# so they always match. The image prints the real versions at build time.
+numpy==1.24.2
+mpi4py==3.1.4
+matplotlib==3.6.3

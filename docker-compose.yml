@@ -1,0 +1,76 @@
+# SCx61 capstone cluster: three nodes on one Docker bridge network.
+#
+# This is the Week 1 cluster design, reused as the course asks ("reuse the
+# course cluster from Week 1"): same node0/node1/node2, same shared SSH key
+# baked into the image, same ssh-keyscan healthcheck, same
+# depends_on: service_healthy gating, same Docker DNS by service name.
+#
+# The whole repo is bind-mounted at the SAME path on every node, so mpirun can
+# start one script path on all three machines and every rank sees the same
+# files:  ./  ->  /home/student/app
+name: scx61-capstone
+
+services:
+  node0:
+    build: .
+    image: scx61-federated-mnist:latest
+    hostname: node0
+    container_name: scx61-node0
+    networks:
+      - clusternet
+    healthcheck:
+      # A real SSH handshake, not a raw TCP probe: "the process started" is not
+      # "sshd is accepting connections". See docs/FAILURE_LOG.md.
+      test: ["CMD-SHELL", "ssh-keyscan -T 1 -p 22 127.0.0.1 2>/dev/null | grep -q '^127.0.0.1 ssh-' || exit 1"]
+      interval: 20s
+      timeout: 2s
+      retries: 3
+      start_period: 5s
+    ports:
+      - "2222:22"
+    volumes:
+      - ./:/home/student/app
+
+  node1:
+    build: .
+    image: scx61-federated-mnist:latest
+    hostname: node1
+    container_name: scx61-node1
+    networks:
+      - clusternet
+    healthcheck:
+      test: ["CMD-SHELL", "ssh-keyscan -T 1 -p 22 127.0.0.1 2>/dev/null | grep -q '^127.0.0.1 ssh-' || exit 1"]
+      interval: 20s
+      timeout: 2s
+      retries: 3
+      start_period: 5s
+    depends_on:
+      node0:
+        condition: service_healthy
+    volumes:
+      - ./:/home/student/app
+
+  node2:
+    build: .
+    image: scx61-federated-mnist:latest
+    hostname: node2
+    container_name: scx61-node2
+    networks:
+      - clusternet
+    healthcheck:
+      test: ["CMD-SHELL", "ssh-keyscan -T 1 -p 22 127.0.0.1 2>/dev/null | grep -q '^127.0.0.1 ssh-' || exit 1"]
+      interval: 20s
+      timeout: 2s
+      retries: 3
+      start_period: 5s
+    depends_on:
+      node0:
+        condition: service_healthy
+    volumes:
+      - ./:/home/student/app
+
+networks:
+  clusternet:
+    # A user-defined bridge network is what gives the containers Docker's
+    # embedded DNS: `ssh node1` resolves by name, so no IP is ever typed.
+    driver: bridge

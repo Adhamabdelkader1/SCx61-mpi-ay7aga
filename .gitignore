@@ -1,0 +1,28 @@
+# ---- data: never commit the dataset ----
+data/mnist/
+data/raw/
+data/*.gz
+
+# ---- secrets ----
+.env
+*.pem
+*.key
+id_ed25519*
+
+# ---- run output (results/ holds the charts' source CSVs, not the run files) ----
+results/*
+!results/.gitkeep
+*.log
+
+# ---- python ----
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# ---- OS / editor ----
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
